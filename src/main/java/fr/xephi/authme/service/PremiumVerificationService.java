@@ -7,7 +7,7 @@ import fr.xephi.authme.AuthMe;
 import fr.xephi.authme.ConsoleLogger;
 import fr.xephi.authme.initialization.DataFolder;
 import fr.xephi.authme.initialization.HasCleanup;
-import fr.xephi.authme.initialization.Reloadable;
+import fr.xephi.authme.initialization.SettingsDependent;
 import fr.xephi.authme.output.ConsoleLoggerFactory;
 import fr.xephi.authme.settings.Settings;
 import fr.xephi.authme.settings.properties.SecuritySettings;
@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Service that verifies whether a player is a premium (Mojang) account holder
  * by querying the Mojang API and caching the results locally.
  */
-public class PremiumVerificationService implements Reloadable, HasCleanup {
+public class PremiumVerificationService implements SettingsDependent, HasCleanup {
 
     private static final String MOJANG_API_URL = "https://api.mojang.com/users/profiles/minecraft/";
     private static final String CACHE_FILE_NAME = "premium_cache.yml";
@@ -103,7 +103,7 @@ public class PremiumVerificationService implements Reloadable, HasCleanup {
             if (responseCode == 200) {
                 try (InputStreamReader reader = new InputStreamReader(
                         connection.getInputStream(), StandardCharsets.UTF_8)) {
-                    JsonElement element = JsonParser.parseReader(reader);
+                    JsonElement element = new JsonParser().parse(reader);
                     if (element != null && element.isJsonObject()) {
                         JsonObject obj = element.getAsJsonObject();
                         // Mojang returns {"id": "uuid", "name": "correct_name"}

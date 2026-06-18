@@ -52,6 +52,7 @@ import fr.xephi.authme.util.ExceptionUtils;
 import org.bukkit.Server;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
@@ -216,11 +217,11 @@ public class AuthMe extends JavaPlugin {
         //detect server brand with classloader
         checkServerType();
         try {
-            Command registerCmd = getCommand("register");
+            PluginCommand registerCmd = getCommand("register");
             if (registerCmd != null) {
                 registerCmd.setTabCompleter(new TabCompleteHandler());
             }
-            Command loginCmd = getCommand("login");
+            PluginCommand loginCmd = getCommand("login");
             if (loginCmd != null) {
                 loginCmd.setTabCompleter(new TabCompleteHandler());
             }

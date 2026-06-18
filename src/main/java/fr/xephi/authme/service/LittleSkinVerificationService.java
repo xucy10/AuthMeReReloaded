@@ -7,7 +7,7 @@ import com.google.gson.JsonParser;
 import fr.xephi.authme.ConsoleLogger;
 import fr.xephi.authme.initialization.DataFolder;
 import fr.xephi.authme.initialization.HasCleanup;
-import fr.xephi.authme.initialization.Reloadable;
+import fr.xephi.authme.initialization.SettingsDependent;
 import fr.xephi.authme.output.ConsoleLoggerFactory;
 import fr.xephi.authme.settings.Settings;
 import fr.xephi.authme.settings.properties.SecuritySettings;
@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Service that verifies whether a player is registered on LittleSkin
  * using the Authlib-Injector (Yggdrasil-compatible) API.
  */
-public class LittleSkinVerificationService implements Reloadable, HasCleanup {
+public class LittleSkinVerificationService implements SettingsDependent, HasCleanup {
 
     private static final String CACHE_FILE_NAME = "littleskin_cache.yml";
     private static final long MILLIS_PER_HOUR = 60L * 60L * 1000L;
@@ -122,7 +122,7 @@ public class LittleSkinVerificationService implements Reloadable, HasCleanup {
             if (responseCode == 200) {
                 try (InputStreamReader reader = new InputStreamReader(
                         connection.getInputStream(), StandardCharsets.UTF_8)) {
-                    JsonElement element = JsonParser.parseReader(reader);
+                    JsonElement element = new JsonParser().parse(reader);
                     if (element != null && element.isJsonArray()) {
                         JsonArray arr = element.getAsJsonArray();
                         // If the array is non-empty, the player exists on LittleSkin
