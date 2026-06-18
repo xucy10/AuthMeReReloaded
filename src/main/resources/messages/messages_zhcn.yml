@@ -170,6 +170,14 @@ two_factor:
 bedrock_auto_login:
   success: "&a基岩版自动登录完成"
 
+# 3rd party features: Premium (Mojang) Auto Login
+premium_auto_login:
+  success: "&a正版自动登录完成"
+
+# 3rd party features: LittleSkin Auto Login
+littleskin_auto_login:
+  success: "&aLittleSkin 自动登录完成"
+
 # 3rd party features: Login Location Fix
 login_location_fix:
   fix_portal: '&a你在登录时卡在了地狱门, 现已修正'

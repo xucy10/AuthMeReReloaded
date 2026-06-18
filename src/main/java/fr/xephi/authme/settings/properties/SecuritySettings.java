@@ -202,6 +202,57 @@ public final class SecuritySettings implements SettingsHolder {
     public static final Property<Integer> VERIFICATION_CODE_EXPIRATION_MINUTES =
         newProperty("Security.privacy.verificationCodeExpiration", 10);
 
+    // ==========================================
+    // Premium (Mojang) Auto Login
+    // ==========================================
+
+    @Comment({"Enable premium (Mojang) player auto-login?",
+        "When enabled, premium players will be automatically logged in after verification via Mojang API.",
+        "This is useful for offline-mode servers that want to auto-login legitimate players."})
+    public static final Property<Boolean> PREMIUM_AUTO_LOGIN_ENABLED =
+        newProperty("3rdPartyFeature.features.premiumAutoLogin.enabled", false);
+
+    @Comment({"How many hours should the premium verification cache be valid?",
+        "Cached results avoid repeated Mojang API calls."})
+    public static final Property<Integer> PREMIUM_CACHE_EXPIRY_HOURS =
+        newProperty("3rdPartyFeature.features.premiumAutoLogin.cacheExpiryHours", 72);
+
+    @Comment({"Mojang API request timeout in milliseconds.",
+        "If the request takes longer than this, it will be considered failed."})
+    public static final Property<Integer> PREMIUM_API_TIMEOUT =
+        newProperty("3rdPartyFeature.features.premiumAutoLogin.apiTimeoutMs", 5000);
+
+    // ==========================================
+    // LittleSkin (Authlib-Injector) Auto Login
+    // ==========================================
+
+    @Comment({"Enable LittleSkin (Authlib-Injector) auto-login?",
+        "When enabled, players registered on LittleSkin will be automatically logged in.",
+        "This uses the Yggdrasil-compatible API provided by LittleSkin."})
+    public static final Property<Boolean> LITTLESKIN_AUTO_LOGIN_ENABLED =
+        newProperty("3rdPartyFeature.features.littleSkinAutoLogin.enabled", false);
+
+    @Comment({"LittleSkin Authlib-Injector API base URL.",
+        "Default: https://littleskin.cn/api/yggdrasil",
+        "Do NOT include a trailing slash."})
+    public static final Property<String> LITTLESKIN_API_URL =
+        newProperty("3rdPartyFeature.features.littleSkinAutoLogin.apiUrl",
+            "https://littleskin.cn/api/yggdrasil");
+
+    @Comment({"LittleSkin API request timeout in milliseconds."})
+    public static final Property<Integer> LITTLESKIN_API_TIMEOUT =
+        newProperty("3rdPartyFeature.features.littleSkinAutoLogin.apiTimeoutMs", 5000);
+
+    // ==========================================
+    // Fallback
+    // ==========================================
+
+    @Comment({"When Mojang API or LittleSkin API fails, should we fall back to offline password authentication?",
+        "If false, players will be kicked when API verification fails.",
+        "If true (recommended), players will be asked to enter their password as usual."})
+    public static final Property<Boolean> PREMIUM_FALLBACK_TO_OFFLINE =
+        newProperty("3rdPartyFeature.features.premiumAutoLogin.fallbackToOffline", true);
+
     private SecuritySettings() {
     }
 

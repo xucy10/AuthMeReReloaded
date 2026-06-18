@@ -26,6 +26,7 @@ import fr.xephi.authme.listener.PlayerListener111;
 import fr.xephi.authme.listener.PlayerListener19;
 import fr.xephi.authme.listener.PlayerListener19Spigot;
 import fr.xephi.authme.listener.PlayerListenerHigherThan18;
+import fr.xephi.authme.listener.PremiumAutoLoginListener;
 import fr.xephi.authme.listener.PurgeListener;
 import fr.xephi.authme.listener.ServerListener;
 import fr.xephi.authme.mail.EmailService;
@@ -34,6 +35,8 @@ import fr.xephi.authme.security.crypts.Sha256;
 import fr.xephi.authme.service.BackupService;
 import fr.xephi.authme.service.BukkitService;
 import fr.xephi.authme.service.MigrationService;
+import fr.xephi.authme.service.LittleSkinVerificationService;
+import fr.xephi.authme.service.PremiumVerificationService;
 import fr.xephi.authme.service.bungeecord.BungeeReceiver;
 import fr.xephi.authme.service.velocity.VelocityReceiver;
 import fr.xephi.authme.service.yaml.YamlParseException;
@@ -57,7 +60,6 @@ import javax.inject.Inject;
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.Objects;
 import java.util.function.Consumer;
 
 import static fr.xephi.authme.service.BukkitService.TICKS_PER_MINUTE;
@@ -214,9 +216,16 @@ public class AuthMe extends JavaPlugin {
         //detect server brand with classloader
         checkServerType();
         try {
-            Objects.requireNonNull(getCommand("register")).setTabCompleter(new TabCompleteHandler());
-            Objects.requireNonNull(getCommand("login")).setTabCompleter(new TabCompleteHandler());
-        } catch (NullPointerException ignored) {
+            Command registerCmd = getCommand("register");
+            if (registerCmd != null) {
+                registerCmd.setTabCompleter(new TabCompleteHandler());
+            }
+            Command loginCmd = getCommand("login");
+            if (loginCmd != null) {
+                loginCmd.setTabCompleter(new TabCompleteHandler());
+            }
+        } catch (Exception e) {
+            logger.warning("Failed to set tab completers for /register and /login: " + e.getMessage());
         }
         logger.info("AuthMeReReloaded is enabled successfully!");
         // Purge on start if enabled
@@ -345,10 +354,22 @@ public class AuthMe extends JavaPlugin {
             pluginManager.registerEvents(injector.getSingleton(PlayerListener111.class), this);
         }
 
-        //Register 3rd party listeners
-        if (settings.getProperty(SecuritySettings.FORCE_LOGIN_BEDROCK) && settings.getProperty(HooksSettings.HOOK_FLOODGATE_PLAYER) && getServer().getPluginManager().getPlugin("floodgate") != null) {
+        // Determine whether the unified PremiumAutoLoginListener should be registered.
+        // When enabled, it handles all tiers (Mojang > LittleSkin > Floodgate > offline).
+        boolean premiumAutoLoginActive = settings.getProperty(SecuritySettings.PREMIUM_AUTO_LOGIN_ENABLED)
+                || settings.getProperty(SecuritySettings.LITTLESKIN_AUTO_LOGIN_ENABLED);
+
+        if (premiumAutoLoginActive) {
+            pluginManager.registerEvents(injector.getSingleton(PremiumAutoLoginListener.class), this);
+            logger.info("PremiumAutoLoginListener enabled (unified tiered verification)");
+        } else if (settings.getProperty(SecuritySettings.FORCE_LOGIN_BEDROCK)
+                && settings.getProperty(HooksSettings.HOOK_FLOODGATE_PLAYER)
+                && getServer().getPluginManager().getPlugin("floodgate") != null) {
+            // Standalone Bedrock auto-login (only when unified listener is not active)
             pluginManager.registerEvents(injector.getSingleton(BedrockAutoLoginListener.class), this);
-        } else if (settings.getProperty(SecuritySettings.FORCE_LOGIN_BEDROCK) && (!settings.getProperty(HooksSettings.HOOK_FLOODGATE_PLAYER) || getServer().getPluginManager().getPlugin("floodgate") == null)) {
+        } else if (settings.getProperty(SecuritySettings.FORCE_LOGIN_BEDROCK)
+                && (!settings.getProperty(HooksSettings.HOOK_FLOODGATE_PLAYER)
+                || getServer().getPluginManager().getPlugin("floodgate") == null)) {
             logger.warning("Failed to enable BedrockAutoLogin, ensure hookFloodgate: true and floodgate is loaded.");
         }
         if (settings.getProperty(SecuritySettings.LOGIN_LOC_FIX_SUB_UNDERGROUND) || settings.getProperty(SecuritySettings.LOGIN_LOC_FIX_SUB_PORTAL)) {
@@ -402,6 +423,16 @@ public class AuthMe extends JavaPlugin {
 
         // Wait for tasks and close data source
         new TaskCloser(database).run();
+
+        // Save verification caches asynchronously before shutdown
+        if (injector != null) {
+            try {
+                injector.getSingleton(PremiumVerificationService.class).saveCache();
+                injector.getSingleton(LittleSkinVerificationService.class).saveCache();
+            } catch (Exception e) {
+                // Ignore cache save errors during shutdown
+            }
+        }
 
         // Disabled correctly
         Consumer<String> infoLogMethod = logger == null ? getLogger()::info : logger::info;

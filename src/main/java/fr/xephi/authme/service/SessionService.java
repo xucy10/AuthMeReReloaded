@@ -53,7 +53,8 @@ public class SessionService implements Reloadable {
                 RestoreSessionEvent event = bukkitService.createAndCallEvent(
                     isAsync -> new RestoreSessionEvent(player, isAsync));
                 return !event.isCancelled();
-            } else if (state.equals(SessionState.IP_CHANGED)) {
+            } else if (state.equals(SessionState.IP_CHANGED)
+                    || state.equals(SessionState.OUTDATED)) {
                 service.send(player, MessageKey.SESSION_EXPIRED);
             }
         }

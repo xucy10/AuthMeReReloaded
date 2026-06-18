@@ -263,8 +263,9 @@ public class BukkitService implements SettingsDependent {
      * Gets the player by the given name, regardless if they are offline or
      * online.
      * <p>
-     * This method may involve a blocking web request to get the UUID for the
-     * given name.
+     * <b>WARNING:</b> This method may involve a blocking web request to get the UUID for the
+     * given name when the server is in online mode. Avoid calling this on the main thread
+     * for players who have never joined the server before.
      * <p>
      * This will return an object even if the player does not exist. To this
      * method, all players will exist.

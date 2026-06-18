@@ -162,6 +162,14 @@ two_factor:
 bedrock_auto_login:
   success: '&aBedrock auto login success!'
 
+# 3rd party features: Premium (Mojang) Auto Login
+premium_auto_login:
+  success: '&aMojang premium auto login success!'
+
+# 3rd party features: LittleSkin Auto Login
+littleskin_auto_login:
+  success: '&aLittleSkin auto login success!'
+
 # 3rd party features: Login Location Fix
 login_location_fix:
   fix_portal: '&aYou are stuck in portal during login.'

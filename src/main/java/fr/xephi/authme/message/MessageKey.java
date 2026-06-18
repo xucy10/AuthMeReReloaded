@@ -30,6 +30,16 @@ public enum MessageKey {
     BEDROCK_AUTO_LOGGED_IN("bedrock_auto_login.success"),
 
     /**
+     * Premium (Mojang) auto login success!
+     */
+    PREMIUM_AUTO_LOGGED_IN("premium_auto_login.success"),
+
+    /**
+     * LittleSkin auto login success!
+     */
+    LITTLESKIN_AUTO_LOGGED_IN("littleskin_auto_login.success"),
+
+    /**
      * In order to use this command you must be authenticated!
      */
     DENIED_COMMAND("error.denied_command"),

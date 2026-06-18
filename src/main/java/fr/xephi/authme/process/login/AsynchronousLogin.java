@@ -293,6 +293,9 @@ public class AsynchronousLogin implements AsynchronousProcess {
 
             // Other auths
             List<String> auths = dataSource.getAllAuthsByIp(auth.getLastIp());
+            if (auths == null) {
+                auths = new ArrayList<>();
+            }
             displayOtherAccounts(auths, player);
 
             String email = auth.getEmail();

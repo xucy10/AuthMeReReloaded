@@ -265,8 +265,9 @@ public class PlayerListener implements Listener {
     public void onPlayerKick(PlayerKickEvent event) {
         // Note #831: Especially for offline CraftBukkit, we need to catch players being kicked because of
         // "logged in from another location" and to cancel their kick
+        String reason = event.getReason();
         if (settings.getProperty(RestrictionSettings.FORCE_SINGLE_SESSION)
-            && event.getReason().contains("You logged in from another location")) {
+                && reason != null && reason.contains("You logged in from another location")) {
             event.setCancelled(true);
             return;
         }
